@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmar Lançamento</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    td { padding: 8px; border: 1px solid #ddd; }
+    td:first-child { font-weight: bold; background: #f5f5f5; width: 40%; }
+    button { background: #0078d4; color: white; padding: 12px 30px; border: none; 
+             border-radius: 4px; font-size: 16px; cursor: pointer; width: 100%; }
+    button:hover { background: #005a9e; }
+    #msg { margin-top: 20px; padding: 15px; border-radius: 4px; display: none; }
+  </style>
+</head>
+<body>
+  <h2>Confirmar Lançamento de Cartão de Crédito</h2>
+  <p>Revise os dados abaixo antes de confirmar:</p>
+  <table id="dados"></table>
+  <button onclick="enviar()">✅ Confirmar Envio</button>
+  <div id="msg"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const campos = {
+      cartao: "Cartão", centro: "Centro de Custo", categoria: "Categoria",
+      mes: "Mês Fatura", data: "Data da Compra", fornecedor: "Fornecedor",
+      descricao: "Descrição", nf: "NF", total: "Total Parcela",
+      parcela: "Parcela do Mês", vencimento: "Vencimento", valor: "Valor da Parcela"
+    };
+    const tabela = document.getElementById("dados");
+    for (const [key, label] of Object.entries(campos)) {
+      const row = tabela.insertRow();
+      row.insertCell(0).textContent = label;
+      row.insertCell(1).textContent = params.get(key) || "-";
+    }
+
+    async function enviar() {
+      const dados = {};
+      for (const key of Object.keys(campos)) dados[key] = params.get(key) || "";
+
+      const WEBHOOK = "https://hook.eu1.make.com/SEU-WEBHOOK-AQUI";
+
+      try {
+        await fetch(WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dados)
+        });
+        const msg = document.getElementById("msg");
+        msg.style.display = "block";
+        msg.style.background = "#d4edda";
+        msg.style.color = "#155724";
+        msg.textContent = "✅ Lançamento enviado com sucesso! Você já pode fechar esta página.";
+        document.querySelector("button").disabled = true;
+      } catch(e) {
+        alert("Erro ao enviar. Tente novamente.");
+      }
+    }
+  </script>
+</body>
+</html>
